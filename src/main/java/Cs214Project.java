@@ -29,32 +29,37 @@ public class Cs214Project {
         if (args.length > 0) {
             processMenuSelection(args);
         } else {
+            displayMenu();
             runMainMenu();
         }
 
-        if (!GraphicsEnvironment.isHeadless() && args.length > 0) {
-            new util_GUIFrame();
-        }
+        // if (!GraphicsEnvironment.isHeadless() && args.length > 0) {
+        // new util_GUIFrame();
+        // }
+    }
+
+    private static void displayMenu() {
+        clearScreen();
+        System.out.println("\n=== Main Menu ===");
+        System.out.println("1. PA1 - Load and output song ratings");
+        System.out.println("2. PA2 - Process song and user ratings");
+        System.out.println("3. PA3 - Process users and songs");
+        System.out.println("4. PA4 - Predict song ratings");
+        System.out.println("5. PA5 - Generate personalized recommendations");
+        System.out.println("6. PA6 - Generate cluster-based playlist");
+        System.out.print("Select an option (1-6): ");
     }
 
     private static void runMainMenu() throws IOException {
         Scanner scanner = new Scanner(System.in);
 
         while (scanner.hasNextLine()) {
-            System.out.println("\n=== Main Menu ===");
-            System.out.println("1. PA1 - Load and output song ratings");
-            System.out.println("2. PA2 - Process song and user ratings");
-            System.out.println("3. PA3 - Process users and songs");
-            System.out.println("4. PA4 - Predict song ratings");
-            System.out.println("5. PA5 - Generate personalized recommendations");
-            System.out.println("6. PA6 - Generate cluster-based playlist");
-            System.out.print("Select an option (1-6): ");
-
             if (!scanner.hasNextLine()) {
                 break;
             }
 
             String choice = scanner.nextLine().trim();
+
             if (!choice.matches("[1-6]")) {
                 System.out.println("Invalid option. Please enter a number from 1 to 6.");
                 continue;
@@ -66,6 +71,7 @@ public class Cs214Project {
             }
             String input = scanner.nextLine().trim();
 
+    
             System.out.print("Output file: ");
             if (!scanner.hasNextLine()) {
                 break;
@@ -122,8 +128,25 @@ public class Cs214Project {
                     processMenuSelection(menuArgs);
                 }
             }
+            displayMenu();
         }
+        System.out.print("Program complete.");
         scanner.close();
+    }
+
+    private static void clearScreen() {
+        String os = System.getProperty("os.name");
+        try {
+            if (os.startsWith("Windows")) // for Windows OS
+            {
+                new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor(); // provide commands
+            } else if (os.startsWith("Linux")) // For linux users
+            {
+                new ProcessBuilder("clear").inheritIO().start().waitFor();
+            }
+        } catch (Exception e) {
+            System.out.println(e);
+        }
     }
 
     private static String[] buildSongArguments(String likedSongs) {
@@ -143,7 +166,7 @@ public class Cs214Project {
 
             // Console cons = System.console();
             // if (cons != null) {
-            //     cons.printf("Program completed succesfully").flush();
+            // cons.printf("Program completed succesfully").flush();
             // }
 
         } catch (Exception e) {
