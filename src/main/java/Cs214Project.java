@@ -2,6 +2,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Scanner;
 import java.util.TreeMap;
 
 import java.awt.GraphicsEnvironment;
@@ -9,7 +10,7 @@ import java.awt.GraphicsEnvironment;
 // ******************************************************************
 // TERMINAL COMMANDS TO RUN PROGRAM
 // ******************************************************************
-// gradle run -q --args="'database/files/file2.csv' 'output.csv'"gradle run -q --args="'database/files/file2.csv' 'output.csv'"
+// gradle run -q --args="'<input_file>' '<output_file>' '-a'"
 // ******************************************************************
 
 /**
@@ -18,19 +19,124 @@ import java.awt.GraphicsEnvironment;
  */
 public class Cs214Project {
     /**
-     * Runs program for each PA
-     * 
-     * @param args user inputs
+     * Runs program for the selected programming assignment.
+     *
+     * @param args command-line arguments; with no arguments, a menu is shown
      * @throws IOException
      * @throws FileNotFoundException
      */
     public static void main(String[] args) throws IOException, FileNotFoundException {
-        if (!GraphicsEnvironment.isHeadless()) {
-            new util_GUIFrame();
+        if (args.length > 0) {
+            processMenuSelection(args);
+        } else {
+            runMainMenu();
         }
 
-        // Open the project in Codio's integrated Visual Studio Code!
-        // See Hints or README.md for more information
+        if (!GraphicsEnvironment.isHeadless() && args.length > 0) {
+            new util_GUIFrame();
+        }
+    }
+
+    private static void runMainMenu() throws IOException {
+        Scanner scanner = new Scanner(System.in);
+
+        while (scanner.hasNextLine()) {
+            System.out.println("\n=== Main Menu ===");
+            System.out.println("1. PA1 - Load and output song ratings");
+            System.out.println("2. PA2 - Process song and user ratings");
+            System.out.println("3. PA3 - Process users and songs");
+            System.out.println("4. PA4 - Predict song ratings");
+            System.out.println("5. PA5 - Generate personalized recommendations");
+            System.out.println("6. PA6 - Generate cluster-based playlist");
+            System.out.print("Select an option (1-6): ");
+
+            if (!scanner.hasNextLine()) {
+                break;
+            }
+
+            String choice = scanner.nextLine().trim();
+            if (!choice.matches("[1-6]")) {
+                System.out.println("Invalid option. Please enter a number from 1 to 6.");
+                continue;
+            }
+
+            System.out.print("Input file: ");
+            if (!scanner.hasNextLine()) {
+                break;
+            }
+            String input = scanner.nextLine().trim();
+
+            System.out.print("Output file: ");
+            if (!scanner.hasNextLine()) {
+                break;
+            }
+            String output = scanner.nextLine().trim();
+
+            switch (choice) {
+                case "1" -> processMenuSelection(new String[] { input, output });
+                case "2" -> processMenuSelection(new String[] { input, output, "-a" });
+                case "3" -> processMenuSelection(new String[] { input, output, "-u" });
+                case "4" -> processMenuSelection(new String[] { input, output, "-p" });
+                case "5" -> {
+                    System.out.print("Liked songs (separate with commas): ");
+                    if (!scanner.hasNextLine()) {
+                        break;
+                    }
+                    String likedSongs = scanner.nextLine().trim();
+                    String[] songArguments = buildSongArguments(likedSongs);
+                    if (songArguments.length == 0) {
+                        util_FormatOutput.printError("At least one liked song is required.");
+                        break;
+                    }
+                    String[] menuArgs = new String[3 + songArguments.length];
+                    menuArgs[0] = input;
+                    menuArgs[1] = output;
+                    menuArgs[2] = "-r";
+                    System.arraycopy(songArguments, 0, menuArgs, 3, songArguments.length);
+                    processMenuSelection(menuArgs);
+                }
+                case "6" -> {
+                    System.out.print("Number of initial centroids (K): ");
+                    if (!scanner.hasNextLine()) {
+                        break;
+                    }
+                    String k = scanner.nextLine().trim();
+
+                    System.out.print("Liked songs (separate with commas): ");
+                    if (!scanner.hasNextLine()) {
+                        break;
+                    }
+                    String likedSongs = scanner.nextLine().trim();
+                    String[] songArguments = buildSongArguments(likedSongs);
+                    if (songArguments.length == 0) {
+                        util_FormatOutput.printError("At least one liked song is required.");
+                        break;
+                    }
+
+                    String[] menuArgs = new String[4 + songArguments.length];
+                    menuArgs[0] = input;
+                    menuArgs[1] = output;
+                    menuArgs[2] = "-s";
+                    menuArgs[3] = k;
+                    System.arraycopy(songArguments, 0, menuArgs, 4, songArguments.length);
+                    processMenuSelection(menuArgs);
+                }
+            }
+        }
+        scanner.close();
+    }
+
+    private static String[] buildSongArguments(String likedSongs) {
+        if (util_FormatOutput.isNullOrEmpty(likedSongs)) {
+            return new String[0];
+        }
+        return Arrays.stream(likedSongs.split(","))
+                .map(String::trim)
+                .filter(song -> !song.isEmpty())
+                .toArray(String[]::new);
+    }
+
+    private static void processMenuSelection(String[] args) {
         try { // graceful exit (no red error meassage)
             validateArguments(args);
             processPA(args);
